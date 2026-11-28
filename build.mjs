@@ -54,11 +54,10 @@ const font = (family, file, style, weight) => {
   return `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2")}`;
 };
 const FONTS = [
-  "/* Instrument Serif · Inter Tight · JetBrains Mono — SIL Open Font License 1.1 */",
+  "/* Instrument Serif · Inter Tight — SIL Open Font License 1.1 */",
   font("V26 Serif", "v26-serif-normal-400.woff2", "normal", "400"),
   font("V26 Serif", "v26-serif-italic-400.woff2", "italic", "400"),
-  font("V26 Sans", "v26-sans-normal-300_700.woff2", "normal", "300 700"),
-  font("V26 Mono", "v26-mono-normal-400.woff2", "normal", "400")
+  font("V26 Sans", "v26-sans-normal-300_700.woff2", "normal", "300 700")
 ].join("\n");
 
 /* ── dati strutturati ──────────────────────────────────────── */

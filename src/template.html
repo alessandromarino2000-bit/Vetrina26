@@ -31,7 +31,7 @@
    niente memoria locale: la scelta vive nell'indirizzo della pagina. */
 (function(){var d=document.documentElement,ok=["it","en","es","fr"],m=/[?&]lang=([a-z]{2})/.exec(location.search),l=m&&m[1];
 if(ok.indexOf(l)<0){l="it";var n=navigator.languages||[navigator.language||"it"];for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(ok.indexOf(c)>=0){l=c;break}}}
-d.className="js";if(l!=="it"){d.lang=l;d.setAttribute("data-lang",l);d.setAttribute("data-pending","");
+if(l!=="it"){d.lang=l;d.setAttribute("data-lang",l);d.setAttribute("data-pending","");
 /* rete di sicurezza: se lo script in fondo non parte, la pagina si mostra comunque in italiano */
 setTimeout(function(){d.removeAttribute("data-pending")},2500)}})();
 </script>
@@ -44,81 +44,46 @@ setTimeout(function(){d.removeAttribute("data-pending")},2500)}})();
 <a class="skip" href="#main" data-c="ui.skip">{{c:ui.skip}}</a>
 
 <header class="hdr" id="hdr">
-  <span class="progress" id="progress" aria-hidden="true"></span>
   <div class="wrap hdr-in">
-    <a href="#hero" class="brand" aria-label="V26 AI Studio">
-      <b>V26</b><i class="dot" aria-hidden="true"></i><small data-c="nav.signature">{{c:nav.signature}}</small>
-    </a>
+    <a href="#hero" class="brand" aria-label="V26 AI Studio"><b>V26</b><i aria-hidden="true"></i></a>
     <nav class="nav" aria-label="Sezioni">
       <a href="#work" data-c="nav.work">{{c:nav.work}}</a>
-      <a href="#method" data-c="nav.method">{{c:nav.method}}</a>
-      <a href="#capabilities" data-c="nav.capabilities">{{c:nav.capabilities}}</a>
-      <a href="#offer" data-c="nav.offer">{{c:nav.offer}}</a>
-      <a href="#compliance" data-c="nav.compliance">{{c:nav.compliance}}</a>
+      <a href="#how" data-c="nav.how">{{c:nav.how}}</a>
       <a href="#research" data-c="nav.research">{{c:nav.research}}</a>
       <a href="#about" data-c="nav.about">{{c:nav.about}}</a>
     </nav>
-    <div class="hdr-r">
-      <div class="lang" role="group" aria-label="Lingua · Language">
-        <a href="./" data-lang="it" lang="it" aria-label="Italiano" aria-current="true">IT</a>
-        <a href="?lang=en" data-lang="en" lang="en" aria-label="English">EN</a>
-        <a href="?lang=es" data-lang="es" lang="es" aria-label="Español">ES</a>
-        <a href="?lang=fr" data-lang="fr" lang="fr" aria-label="Français">FR</a>
-      </div>
-      <button type="button" class="theme" id="themeToggle" aria-label="Giorno / Notte" hidden>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>
-      </button>
-      <a href="#contact" class="hdr-cta"><i aria-hidden="true"></i><span data-c="nav.cta">{{c:nav.cta}}</span></a>
-      <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="mob" hidden><span data-c="ui.menu">{{c:ui.menu}}</span></button>
+    <div class="lang" role="group" aria-label="Lingua · Language">
+      <a href="./" data-lang="it" lang="it" aria-label="Italiano" aria-current="true">IT</a>
+      <a href="?lang=en" data-lang="en" lang="en" aria-label="English">EN</a>
+      <a href="?lang=es" data-lang="es" lang="es" aria-label="Español">ES</a>
+      <a href="?lang=fr" data-lang="fr" lang="fr" aria-label="Français">FR</a>
     </div>
+    <a href="#contact" class="hdr-cta" data-c="nav.cta">{{c:nav.cta}}</a>
   </div>
 </header>
-
-<dialog class="mob" id="mob" aria-label="Menu">
-  <button type="button" class="mob-x" data-close><span data-c="ui.close">{{c:ui.close}}</span></button>
-  <nav>
-    <a href="#work" data-c="nav.work">{{c:nav.work}}</a>
-    <a href="#method" data-c="nav.method">{{c:nav.method}}</a>
-    <a href="#capabilities" data-c="nav.capabilities">{{c:nav.capabilities}}</a>
-    <a href="#offer" data-c="nav.offer">{{c:nav.offer}}</a>
-    <a href="#compliance" data-c="nav.compliance">{{c:nav.compliance}}</a>
-    <a href="#research" data-c="nav.research">{{c:nav.research}}</a>
-    <a href="#about" data-c="nav.about">{{c:nav.about}}</a>
-    <a href="#contact" class="mob-cta" data-c="nav.cta">{{c:nav.cta}}</a>
-  </nav>
-  <p class="mob-f"><a href="mailto:infovetrina26@gmail.com">infovetrina26@gmail.com</a><a href="tel:+393338518263">+39 333 851 8263</a></p>
-</dialog>
 
 <main id="main">
 {{MAIN}}
 </main>
 
 <footer class="ftr"><div class="wrap">
-  <p class="ftag" data-c="footer.tagline">{{c:footer.tagline}}</p>
-  <div class="fgrid">
-    <p data-c="footer.copyright">{{c:footer.copyright}}</p>
-    <p data-c="footer.legalline">{{c:footer.legalline}}</p>
-    <nav class="flinks" aria-label="Informazioni legali">
-      <a href="#legale/privacy" data-c="footer.privacy">{{c:footer.privacy}}</a>
-      <a href="#legale/cookie" data-c="footer.cookie">{{c:footer.cookie}}</a>
-      <a href="#legale/note" data-c="footer.note">{{c:footer.note}}</a>
-      <a href="#hero" class="totop"><span data-c="ui.back.to.top">{{c:ui.back.to.top}}</span> ↑</a>
-    </nav>
-  </div>
-</div>
-<div class="fmark" aria-hidden="true">V26<i></i></div>
-</footer>
+  <p data-c="footer.copyright">{{c:footer.copyright}}</p>
+  <p data-c="footer.legalline">{{c:footer.legalline}}</p>
+  <nav aria-label="Informazioni legali">
+    <a href="#legale/privacy" data-c="footer.privacy">{{c:footer.privacy}}</a>
+    <a href="#legale/cookie" data-c="footer.cookie">{{c:footer.cookie}}</a>
+    <a href="#legale/note" data-c="footer.note">{{c:footer.note}}</a>
+  </nav>
+</div></footer>
 
 <dialog class="legal" id="legal" aria-labelledby="legalTitle">
   <div class="legal-in">
     <button type="button" class="legal-x" data-close><span data-c="ui.close">{{c:ui.close}}</span></button>
-    <p class="mini" id="legalUpdated"></p>
+    <p class="note" id="legalUpdated"></p>
     <h2 id="legalTitle"></h2>
     <div class="legal-body" id="legalBody"></div>
   </div>
 </dialog>
-
-<noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
 
 <script>
 const CONTENT = {{CONTENT}};
