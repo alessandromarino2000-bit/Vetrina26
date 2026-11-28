@@ -44,6 +44,7 @@ setTimeout(function(){d.removeAttribute("data-pending")},2500)}})();
 <a class="skip" href="#main" data-c="ui.skip">{{c:ui.skip}}</a>
 
 <header class="hdr" id="hdr">
+  <span class="progress" id="progress" aria-hidden="true"></span>
   <div class="wrap hdr-in">
     <a href="#hero" class="brand" aria-label="V26 AI Studio">
       <b>V26</b><i class="dot" aria-hidden="true"></i><small data-c="nav.signature">{{c:nav.signature}}</small>
@@ -95,7 +96,6 @@ setTimeout(function(){d.removeAttribute("data-pending")},2500)}})();
 <footer class="ftr"><div class="wrap">
   <p class="ftag" data-c="footer.tagline">{{c:footer.tagline}}</p>
   <div class="fgrid">
-    <p class="fbrand"><b>V26</b><i class="dot" aria-hidden="true"></i><span>AI Studio</span></p>
     <p data-c="footer.copyright">{{c:footer.copyright}}</p>
     <p data-c="footer.legalline">{{c:footer.legalline}}</p>
     <nav class="flinks" aria-label="Informazioni legali">
@@ -105,7 +105,9 @@ setTimeout(function(){d.removeAttribute("data-pending")},2500)}})();
       <a href="#hero" class="totop"><span data-c="ui.back.to.top">{{c:ui.back.to.top}}</span> ↑</a>
     </nav>
   </div>
-</div></footer>
+</div>
+<div class="fmark" aria-hidden="true">V26<i></i></div>
+</footer>
 
 <dialog class="legal" id="legal" aria-labelledby="legalTitle">
   <div class="legal-in">

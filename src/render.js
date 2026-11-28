@@ -13,11 +13,24 @@
     .replace(/&lt;br&gt;/g, "<br>")
     .replace(/&lt;(\/?)em&gt;/g, "<$1em>")
     .replace(/\[([^\]]*)\]/g, "<em>$1</em>");
+  const firstPara = s => String(s || "").split(/\n+/).filter(Boolean)[0] || "";
   const paras = s => String(s || "").split(/\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
   const nn = i => String(i).padStart(2, "0");
 
   const ARROW = '<svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" stroke="currentColor" stroke-width="1.4"/></svg>';
   const PLUS = '<svg class="plus" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.4"/></svg>';
+
+  /* Un segno per capacità: promemoria della materia, non decorazione. */
+  const GLYPHS = [
+    '<rect x="8" y="9" width="24" height="30" rx="3"/><path d="M14 19h12M14 25h8"/><circle cx="35" cy="33" r="7"/><path d="m32 33 2.2 2.2 4-4.4"/>',
+    '<ellipse cx="24" cy="12" rx="14" ry="5"/><path d="M10 12v12c0 2.8 6.3 5 14 5s14-2.2 14-5V12M10 24v12c0 2.8 6.3 5 14 5s14-2.2 14-5V24"/>',
+    '<rect x="6" y="8" width="12" height="10" rx="2"/><rect x="30" y="8" width="12" height="10" rx="2"/><rect x="18" y="30" width="12" height="10" rx="2"/><path d="M12 18v6h24v-6M24 24v6"/>',
+    '<rect x="6" y="9" width="36" height="30" rx="3"/><path d="M6 17h36M11 13h.1M15 13h.1M19 13h.1M12 25h14M12 31h22"/>',
+    '<path d="M24 6 39 12v11c0 9-6.2 15.7-15 19-8.8-3.3-15-10-15-19V12z"/><path d="m17 24 5 5 9-10"/>',
+    '<circle cx="21" cy="21" r="12"/><path d="m30 30 11 11M15 21h12M21 15v12"/>',
+    '<circle cx="18" cy="24" r="11"/><circle cx="30" cy="24" r="11"/><path d="M24 15v18"/>',
+    '<path d="M5 18 24 9l19 9-19 9z"/><path d="M13 22v9c0 2.5 5 5 11 5s11-2.5 11-5v-9M43 18v11"/>'
+  ];
 
   function make(T) {
     /* Elenchi numerati: prefix.01.field, prefix.02.field … finché esistono. */
@@ -33,13 +46,13 @@
 
     const shead = (num, kicker, title, extra) => `
   <header class="shead rv">
+    <span class="sghost" aria-hidden="true">${num}</span>
     <p class="skick"><span class="snum">§ ${num}</span><span>${esc(T(kicker))}</span></p>
     <h2 class="stitle">${rich(T(title))}</h2>${extra || ""}
   </header>`;
 
     const statusClass = s => {
       if (s === T("ui.status.live")) return "st-live";
-      if (s === T("ui.status.wip")) return "st-wip";
       if (s === T("ui.status.research")) return "st-res";
       if (s === T("ui.status.confidential")) return "st-conf";
       return "st-wip";
@@ -57,29 +70,38 @@
           </div>
         </li>`).join("");
       const stats = list("hero.stat", "value").map(s => `
-        <div class="stat"><dt>${esc(s.t("value"))}</dt><dd>${esc(s.t("label"))}</dd></div>`).join("");
+        <div class="stat"><dt data-count>${esc(s.t("value"))}</dt><dd>${esc(s.t("label"))}</dd></div>`).join("");
+      const phrases = list("ticker", "title").map(p => `<li>${esc(p.t("title"))}</li>`).join("");
       return `
 <section id="hero" class="hero">
+  <canvas class="hero-fx" id="heroFx" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="hero-kick">${esc(T("hero.kicker"))}</p>
-      <h1>${rich(T("hero.headline"))}</h1>
+      <h1 id="h1">${rich(T("hero.headline"))}</h1>
       <p class="hero-sub">${esc(T("hero.subline"))}</p>
       <div class="hero-cta">
         <a href="#contact" class="btn btn-p"><span>${esc(T("hero.cta.primary"))}</span>${ARROW}</a>
         <a href="#work" class="btn btn-s"><span>${esc(T("hero.cta.secondary"))}</span></a>
       </div>
     </div>
-    <figure class="ledger" id="ledger">
-      <figcaption><span class="lg-t">${esc(T("hero.ledger.title"))}</span><span class="lg-n">${esc(T("hero.ledger.note"))}</span></figcaption>
-      <ol class="lg-rows">${rows}
-      </ol>
-      <div class="lg-sign"><span>${esc(T("hero.ledger.sign.label"))}</span><i></i><span>${esc(T("hero.ledger.sign.value"))}</span></div>
-    </figure>
+    <div class="ledger-wrap">
+      <figure class="ledger" id="ledger">
+        <figcaption><span class="lg-t">${esc(T("hero.ledger.title"))}</span><span class="lg-n">${esc(T("hero.ledger.note"))}</span></figcaption>
+        <ol class="lg-rows">${rows}
+        </ol>
+        <div class="lg-sign"><span>${esc(T("hero.ledger.sign.label"))}</span><i></i><span>${esc(T("hero.ledger.sign.value"))}</span></div>
+        <span class="stamp" aria-hidden="true">${esc(T("hero.ledger.stamp"))}</span>
+      </figure>
+    </div>
   </div>
   <div class="wrap"><dl class="stats rv">${stats}
   </dl></div>
-</section>`;
+</section>
+<div class="ticker">
+  <ul class="ticker-track">${phrases}</ul>
+  <ul class="ticker-track" aria-hidden="true">${phrases}</ul>
+</div>`;
     }
 
     /* ── LAVORI ───────────────────────────────────────────────── */
@@ -91,7 +113,7 @@
       const rules = list("case.onus.rule", "title").map(r => `<li>${esc(r.t("title"))}</li>`).join("");
 
       const onus = `
-  <article class="case case-onus rv" id="onus">
+  <article class="case case-onus invert rv" id="onus">
     <header class="case-head">
       <p class="case-kick"><span class="chip chip-a">${esc(T("ui.featured"))}</span><span>${esc(T("case.onus.sector"))}</span></p>
       <p class="case-name"><b>${esc(T("case.onus.name"))}</b><i>${esc(T("case.onus.tagline"))}</i></p>
@@ -101,7 +123,6 @@
       <div class="case-text">
         <p>${esc(T("case.onus.body.01"))}</p>
         <p>${esc(T("case.onus.body.02"))}</p>
-        <blockquote class="case-quote">${esc(T("case.onus.quote"))}</blockquote>
       </div>
       <dl class="nums">${nums}
       </dl>
@@ -115,7 +136,6 @@
       <div class="cf cf-check">
         <p class="mini">${esc(T("case.onus.recheck.kicker"))}</p>
         <p>${esc(T("case.onus.recheck.body"))}</p>
-        <p class="cf-out">${esc(T("case.onus.outcome"))}</p>
       </div>
       <div class="cf cf-caught">
         <p class="mini">${esc(T("case.onus.caught.kicker"))}</p>
@@ -134,28 +154,21 @@
 
       const aol = `
   <article class="case case-aol rv" id="atomic-aol">
-    <header class="case-head">
-      <p class="case-kick"><span class="chip">${esc(T("case.aol.kicker"))}</span><span>${esc(T("case.aol.sector"))}</span>${status(T("case.aol.status"))}</p>
-      <p class="case-name"><b>${esc(T("case.aol.name"))}</b></p>
+    <div class="aol-main">
+      <p class="case-kick"><span class="chip">${esc(T("case.aol.kicker"))}</span>${status(T("case.aol.status"))}</p>
+      <p class="case-name"><b>${esc(T("case.aol.name"))}</b><i>${esc(T("case.aol.sector"))}</i></p>
       <h3 class="case-title">${rich(T("case.aol.title"))}</h3>
-    </header>
-    <div class="case-cols">
-      <div class="case-text">
-        <p>${esc(T("case.aol.body.01"))}</p>
-        <p>${esc(T("case.aol.body.02"))}</p>
-      </div>
-      <div class="case-side">
-        <p class="mini">${esc(T("case.aol.thesis.kicker"))}</p>
-        <p class="thesis">${esc(T("case.aol.thesis"))}</p>
-        <p class="mini">${esc(T("case.aol.pattern.kicker"))}</p>
-        <p>${esc(T("case.aol.pattern"))}</p>
-      </div>
+      <p class="aol-body">${esc(T("case.aol.body.01"))}</p>
+    </div>
+    <div class="aol-side">
+      <p class="mini">${esc(T("case.aol.thesis.kicker"))}</p>
+      <p class="thesis">${esc(T("case.aol.thesis"))}</p>
+      <p class="mini">${esc(T("case.aol.pattern.kicker"))}</p>
+      <p>${esc(T("case.aol.pattern"))}</p>
     </div>
   </article>`;
 
       const items = list("work", "title").map(w => {
-        const det = list(`${w.k}.detail`, "title").map(d => `
-            <li><b>${esc(d.t("title"))}</b><span>${esc(d.t("problem"))}</span></li>`).join("");
         const name = w.t("name");
         const url = w.t("partnerUrl");
         const nameHtml = name ? (url
@@ -168,7 +181,7 @@
         <span class="wmain"><b>${esc(w.t("title"))}</b><i>${esc(w.t("sector"))}</i></span>
         ${status(w.t("status"))}${PLUS}
       </summary>
-      <div class="wbody">${nameHtml}<p>${esc(w.t("body"))}</p>${det ? `<ul class="wdet">${det}</ul>` : ""}</div>
+      <div class="wbody">${nameHtml}<p>${esc(w.t("body"))}</p></div>
     </details>`;
       }).join("");
 
@@ -179,20 +192,15 @@
   <div class="wlist-head rv"><h3>${rich(T("work.list.title"))}</h3><p>${esc(T("work.note"))}</p></div>
   <div class="wlist">${items}
   </div>
-  <a href="#contact" class="tlink tlink-lg rv"><span>${esc(T("work.cta"))}</span>${ARROW}</a>
 </div></section>`;
     }
 
-    /* ── STUDIO (manifesto) ───────────────────────────────────── */
-    function studio() {
+    /* ── LA DOMANDA: una fascia a tutto colore ────────────────── */
+    function band() {
       return `
-<section id="studio" class="sec sec-band"><div class="wrap">
-  <blockquote class="pull rv">${esc(T("intro.pull"))}</blockquote>
-  <div class="manifesto rv">
-    <h2>${rich(T("intro.title"))}</h2>
-    <div class="mcols"><p>${esc(T("intro.body.01"))}</p><p>${esc(T("intro.body.02"))}</p><p>${esc(T("intro.body.03"))}</p></div>
-  </div>
-</div></section>`;
+<aside class="band"><div class="wrap">
+  <blockquote class="rv">${esc(T("intro.pull"))}</blockquote>
+</div></aside>`;
     }
 
     /* ── METODO ───────────────────────────────────────────────── */
@@ -200,10 +208,9 @@
       const steps = list("method", "title").map(m => `
     <li class="mstep rv">
       <span class="mnum">${m.i}</span>
-      <p class="mtag">${esc(m.t("tag"))}</p>
       <h3>${esc(m.t("title"))}</h3>
       <p>${esc(m.t("body"))}</p>
-      <p class="mout"><b>${esc(T("ui.method.out"))}</b>${esc(String(m.t("out")).replace(/^[^:]+:\s*/, ""))}</p>
+      <p class="mout">${esc(m.t("out"))}</p>
     </li>`).join("");
       return `
 <section id="method" class="sec"><div class="wrap">${shead("02", "method.kicker", "method.title")}
@@ -214,98 +221,69 @@
 
     /* ── CAPACITÀ ─────────────────────────────────────────────── */
     function capabilities() {
-      const caps = list("capabilities", "title").map(c => {
-        const ex = list(`${c.k}.ex`, "title").map(e => `
-          <li><b>${esc(e.t("title"))}</b><span>${esc(e.t("problem"))}</span><i>${esc(e.t("sector"))}</i></li>`).join("");
-        const meta = String(c.t("meta") || "").split("·").map(s => s.trim()).filter(Boolean).map(s => `<li>${esc(s)}</li>`).join("");
-        return `
-    <details class="cap rv" name="cap">
-      <summary>
-        <span class="cnum">${c.i}</span>
-        <span class="cmain"><b>${esc(c.t("title"))}</b><span>${esc(c.t("body"))}</span></span>
-        ${PLUS}
-      </summary>
-      <div class="cbody">
-        ${c.t("why") ? `<p class="cwhy"><b>${esc(T("ui.cap.why"))}</b> ${esc(c.t("why"))}</p>` : ""}
-        <ul class="cmeta">${meta}</ul>
-        <p class="cintro">${esc(c.t("exIntro"))}</p>
-        <ul class="cex">${ex}
-        </ul>
-        <p class="cnote">${esc(T("ui.vista.note"))}</p>
-      </div>
-    </details>`;
-      }).join("");
+      const caps = list("capabilities", "title").map((c, i) => `
+    <li class="bcard spot rv">
+      <div class="bhead"><svg class="glyph" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[i % GLYPHS.length]}</svg><span class="cnum">${c.i}</span></div>
+      <h3>${esc(c.t("title"))}</h3>
+      <p>${esc(c.t("body"))}</p>
+    </li>`).join("");
       return `
 <section id="capabilities" class="sec"><div class="wrap">${shead("03", "capabilities.kicker", "capabilities.title",
         `<p class="slead">${esc(T("capabilities.principle.body"))}</p>`)}
-  <div class="caps">${caps}
-  </div>
-  <aside class="collab rv">
-    <div><p class="mini">${esc(T("capabilities.collab.kicker"))}</p><h3>${esc(T("capabilities.collab.title"))}</h3><p>${esc(T("capabilities.collab.body"))}</p></div>
-    <a href="#contact" class="btn btn-p"><span>${esc(T("ui.offer.ask"))}</span>${ARROW}</a>
-  </aside>
+  <ul class="bento">${caps}
+  </ul>
 </div></section>`;
     }
 
     /* ── INCARICHI ────────────────────────────────────────────── */
     function offer() {
-      const offs = list("offer", "title").map(o => `
-    <article class="off rv">
-      <div class="off-p"><p class="mini">${esc(T("ui.offer.problem"))} · ${o.i}</p><p class="off-problem">${esc(o.t("problem"))}</p></div>
-      <div class="off-s">
-        <p class="mini">${esc(T("ui.offer.solution"))}</p>
-        <h3>${esc(o.t("title"))}</h3>
-        <p>${esc(o.t("body"))}</p>
+      const offs = list("offer", "title").map((o, i) => `
+    <details class="orow rv" name="offer"${i === 0 ? " open" : ""}>
+      <summary><span class="onum">${o.i}</span><span class="oprob">${esc(o.t("problem"))}</span>${PLUS}</summary>
+      <div class="obody">
+        <div class="osol">
+          <p class="mini mini-a">${esc(T("ui.offer.solution"))}</p>
+          <h3>${esc(o.t("title"))}</h3>
+          <p>${esc(o.t("body"))}</p>
+        </div>
         <dl class="off-dl">
           <div><dt>${esc(T("ui.offer.form"))}</dt><dd>${esc(o.t("form"))}</dd></div>
           <div><dt>${esc(T("ui.offer.out"))}</dt><dd>${esc(o.t("out"))}</dd></div>
         </dl>
       </div>
-    </article>`).join("");
+    </details>`).join("");
       return `
 <section id="offer" class="sec"><div class="wrap">${shead("04", "nav.offer", "offer.title", `<p class="slead">${esc(T("offer.lead"))}</p>`)}
   <div class="offs">${offs}
-    <article class="off off-x rv">
-      <div class="off-p"><p class="off-problem">${esc(T("offer.extra.problem"))}</p></div>
-      <div class="off-s"><p>${esc(T("offer.extra.title"))}</p>
-        <a href="#contact" class="tlink"><span>${esc(T("ui.offer.ask"))}</span>${ARROW}</a></div>
-    </article>
   </div>
-  <p class="fine rv">${esc(T("offer.note"))}</p>
+  <aside class="collab rv">
+    <div><h3>${esc(T("offer.extra.problem"))}</h3><p>${esc(T("offer.extra.title"))}</p></div>
+    <a href="#contact" class="btn btn-p"><span>${esc(T("ui.offer.ask"))}</span>${ARROW}</a>
+  </aside>
 </div></section>`;
     }
 
-    /* ── GARANZIE ─────────────────────────────────────────────── */
-    function principles() {
+    /* ── GARANZIE E REGOLE ────────────────────────────────────── */
+    function compliance() {
       const ps = list("principles", "title").map(p => `
-    <article class="prin rv">
+    <li class="prin spot rv">
       <p class="mini"><span class="snum">${p.i}</span>${esc(p.t("label"))}</p>
       <h3>${esc(p.t("title"))}</h3>
-      <div class="prin-b">${paras(p.t("body"))}</div>
-      <a href="${esc(p.t("href") || "#contact")}" class="tlink"><span>${esc(p.t("cta"))}</span>${ARROW}</a>
-    </article>`).join("");
-      return `
-<section id="principles" class="sec"><div class="wrap">${shead("05", "principles.kicker", "principles.title")}
-  <div class="prins">${ps}
-  </div>
-</div></section>`;
-    }
-
-    /* ── CONFORMITÀ ───────────────────────────────────────────── */
-    function compliance() {
+      <p>${esc(firstPara(p.t("body")))}</p>
+    </li>`).join("");
       const facts = list("compliance", "fact").map(f => `
     <details class="fact rv" name="fact">
       <summary><b>${esc(f.t("fact"))}</b><span>${esc(f.t("short"))}</span>${PLUS}</summary>
       <p>${esc(f.t("detail"))}</p>
     </details>`).join("");
       return `
-<section id="compliance" class="sec"><div class="wrap">${shead("06", "compliance.kicker", "compliance.title")}
-  <div class="comp">
-    <div class="comp-text rv"><p>${esc(T("compliance.body.01"))}</p><p>${esc(T("compliance.body.02"))}</p></div>
-    <div class="facts">${facts}
-      <p class="fine rv">${esc(T("footer.legal"))}</p>
-    </div>
+<section id="compliance" class="sec"><div class="wrap">${shead("05", "compliance.kicker", "compliance.title", `<p class="slead">${esc(T("compliance.body.01"))}</p>`)}
+  <p class="sub-kick rv">${rich(T("principles.title"))}</p>
+  <ul class="prins">${ps}
+  </ul>
+  <div class="facts">${facts}
   </div>
+  <p class="fine rv">${esc(T("footer.legal"))}</p>
 </div></section>`;
     }
 
@@ -314,40 +292,25 @@
       const studies = list("studies", "title").map(s => `
     <li class="study rv"><span class="when">${esc(s.t("when"))}</span><div><h3>${esc(s.t("title"))}</h3>${s.t("body") ? `<p>${esc(s.t("body"))}</p>` : ""}</div></li>`).join("");
       const threads = list("research", "title").map(r => `
-      <li><span class="rnum">${r.i}</span><div><h4>${esc(r.t("title"))}</h4><p>${esc(r.t("body"))}</p></div></li>`).join("");
-      const nexts = list("next", "title").map(n => `
-      <li${n.t("priority") ? ' class="prio"' : ""}>${n.t("priority") ? `<p class="mini mini-a">${esc(n.t("priority"))}</p>` : ""}
-        <h4>${esc(n.t("title"))}</h4><p>${esc(n.t("body"))}</p>
-        <p class="seek">${esc(n.t("seek"))}</p></li>`).join("");
+      <details class="thread" name="thread"><summary><span class="rnum">${r.i}</span><b>${esc(r.t("title"))}</b>${PLUS}</summary><p>${esc(r.t("body"))}</p></details>`).join("");
       return `
-<section id="research" class="sec"><div class="wrap">${shead("07", "studies.kicker", "studies.title", `<p class="slead">${esc(T("studies.lead"))}</p>`)}
+<section id="research" class="sec"><div class="wrap">${shead("06", "studies.kicker", "studies.title", `<p class="slead">${esc(T("studies.lead"))}</p>`)}
   <ol class="studies">${studies}
   </ol>
-  <details class="fold rv" open>
-    <summary><span class="mini">${esc(T("research.kicker"))}</span><h3>${rich(T("research.title"))}</h3>${PLUS}</summary>
-    <p class="slead">${esc(T("research.lead"))}</p>
-    <ol class="threads">${threads}
-    </ol>
-  </details>
-  <details class="fold rv">
-    <summary><span class="mini">${esc(T("next.kicker"))}</span><h3>${rich(T("next.title"))}</h3>${PLUS}</summary>
-    <p class="slead">${esc(T("next.lead"))}</p>
-    <ul class="nexts">${nexts}
-    </ul>
-  </details>
-  <aside class="collab rv">
-    <div><h3>${esc(T("next.collabTitle"))}</h3><p>${esc(T("next.collabBody"))}</p></div>
-    <a href="#contact" class="btn btn-p"><span>${esc(T("next.collabCta"))}</span>${ARROW}</a>
-  </aside>
+  <div class="threads-box rv">
+    <div class="threads-head"><p class="mini mini-a">${esc(T("research.kicker"))}</p><h3>${rich(T("research.title"))}</h3><p>${esc(T("research.lead"))}</p></div>
+    <div class="threads">${threads}
+    </div>
+  </div>
 </div></section>`;
     }
 
     /* ── CHI C'È DIETRO ───────────────────────────────────────── */
     function about() {
       const fails = list("about.fail", "title").map(f => `
-      <li><h4>${esc(f.t("title"))}</h4><p>${esc(f.t("body"))}</p><p class="lesson"><b>${esc(T("about.fail.lesson"))}</b>${esc(f.t("lesson"))}</p></li>`).join("");
+      <li><h4>${esc(f.t("title"))}</h4><p>${esc(f.t("body"))}</p><p class="lesson"><b>${esc(T("about.fail.lesson"))}</b> ${esc(f.t("lesson"))}</p></li>`).join("");
       return `
-<section id="about" class="sec"><div class="wrap">${shead("08", "about.kicker", "about.title")}
+<section id="about" class="sec"><div class="wrap">${shead("07", "about.kicker", "about.title")}
   <div class="about">
     <div class="about-text rv">
       <p class="lead">${esc(T("about.body.01"))}</p>
@@ -414,7 +377,6 @@
       <p class="fine">${esc(T("contact.location"))}</p>
     </div>
   </div>
-  <div class="cextra rv"><p>${esc(T("contact.dossier"))}</p><p>${esc(T("contact.collaboration"))}</p></div>
 </div></section>`;
     }
 
@@ -450,7 +412,7 @@
       };
     }
 
-    const main = () => [hero(), work(), studio(), method(), capabilities(), offer(), principles(), compliance(), research(), about(), contact()].join("\n");
+    const main = () => [hero(), work(), band(), method(), capabilities(), offer(), compliance(), research(), about(), contact()].join("\n");
 
     return { main, legal, chrome };
   }

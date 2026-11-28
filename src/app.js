@@ -48,18 +48,27 @@
 
   /* ── tema: Giorno / Notte, solo nello stato della pagina ── */
   const themeBtn = $("#themeToggle");
+  const themeLabel = () => {
+    if (!themeBtn) return;
+    const now = doc.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    themeBtn.setAttribute("aria-label", now === "light" ? T("ui.theme.night.aria") : T("ui.theme.day.aria"));
+    return now;
+  };
   if (themeBtn) {
     themeBtn.hidden = false;
-    const current = () => doc.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
-    const label = () => themeBtn.setAttribute("aria-label", T(current() === "light" ? "ui.theme.night.aria" : "ui.theme.day.aria"));
-    themeBtn.addEventListener("click", () => { doc.setAttribute("data-theme", current() === "light" ? "dark" : "light"); label(); });
-    label();
+    themeBtn.addEventListener("click", () => { doc.setAttribute("data-theme", themeLabel() === "light" ? "dark" : "light"); themeLabel(); });
   }
 
-  /* ── intestazione e menu ────────────────────────────────── */
-  const hdr = $("#hdr");
-  const onScroll = () => hdr.classList.toggle("is-scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  /* ── intestazione, avanzamento della lettura, menu ──────── */
+  const hdr = $("#hdr"), progress = $("#progress");
+  let ticking = false;
+  const onScroll = () => {
+    hdr.classList.toggle("is-scrolled", scrollY > 8);
+    if (progress) progress.style.setProperty("--p", String(Math.min(1, scrollY / Math.max(1, doc.scrollHeight - innerHeight))));
+    ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
 
   const mob = $("#mob"), burger = $("#burger");
   if (mob && burger && mob.showModal) {
@@ -100,9 +109,7 @@
     io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
     }), { threshold: 0.06, rootMargin: "0px 0px -6% 0px" });
-    $$(".rv").forEach(el => {
-      if (reduce || el.getBoundingClientRect().top < innerHeight * 0.96) el.classList.add("in"); else io.observe(el);
-    });
+    $$(".rv, .pipe, .msteps").forEach(el => { if (reduce) el.classList.add("in"); else io.observe(el); });
 
     /* voce di menu della sezione che si sta leggendo */
     if (navIo) navIo.disconnect();
@@ -115,26 +122,155 @@
     }), { rootMargin: "-45% 0px -50% 0px" });
     $$("main > section[id]").forEach(s => navIo.observe(s));
 
+    themeLabel();
+    splitTitle();
     ledger();
+    counters();
+    spots();
+    heroFx();
     composer();
 
     $$("[data-copy]").forEach(b => b.addEventListener("click", () => copy(b.dataset.copy, b)));
   }
 
-  /* il fascicolo dell'apertura: le righe si risolvono una alla volta */
+  /* il titolo: ogni parola sale dal proprio rigo */
+  function splitTitle() {
+    const h = $("#h1");
+    if (!h || reduce) return;
+    h.setAttribute("aria-label", h.textContent);
+    let i = 0;
+    const blank = /^\s+$/;
+    const walk = node => {
+      Array.from(node.childNodes).forEach(n => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(part => {
+            if (!part) return;
+            if (blank.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
+            const w = document.createElement("span"); w.className = "w"; w.setAttribute("aria-hidden", "true");
+            const inner = document.createElement("span"); inner.textContent = part; inner.style.setProperty("--i", String(i++));
+            w.appendChild(inner); frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
+      });
+    };
+    walk(h);
+  }
+
+  /* il fascicolo dell'apertura: le righe si risolvono una alla volta, poi firma e timbro */
   function ledger() {
-    ledgerTimers.forEach(clearTimeout); ledgerTimers = [];
+    ledgerTimers.forEach(t => clearTimeout(t)); ledgerTimers = [];
     const el = $("#ledger");
     if (!el || reduce) return;
     const rows = $$(".lg-row", el);
     el.classList.add("is-armed");
-    let t = 350;
+    let t = 700;
     rows.forEach(r => {
       ledgerTimers.push(setTimeout(() => r.classList.add("on"), t));
       ledgerTimers.push(setTimeout(() => r.classList.add("done"), t + 520));
       t += 900;
     });
     ledgerTimers.push(setTimeout(() => el.classList.add("is-signed"), t + 100));
+    ledgerTimers.push(setTimeout(() => el.classList.add("is-stamped"), t + 900));
+    /* il foglio segue appena il puntatore, solo dove c'è un mouse */
+    const hero = $("#hero");
+    if (hero && matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      hero.addEventListener("pointermove", e => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+        el.style.setProperty("--ry", (x * 7).toFixed(2) + "deg");
+        el.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+      });
+      hero.addEventListener("pointerleave", () => { el.style.setProperty("--ry", "0deg"); el.style.setProperty("--rx", "0deg"); });
+    }
+  }
+
+  /* i numeri contano fino al proprio valore, nel formato della lingua */
+  function counters() {
+    if (reduce) return;
+    const cio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      const el = e.target, full = el.textContent, m = /^(\d[\d.,   ]*)/.exec(full);
+      if (!m) return;
+      const target = parseInt(m[1].replace(/\D/g, ""), 10), sep = (/\d(\D)\d/.exec(m[1]) || [])[1] || "";
+      const fmt = n => { let s = String(n); if (sep) s = s.replace(/\B(?=(\d{3})+$)/g, sep); return s + full.slice(m[1].length); };
+      const t0 = performance.now(), dur = 1300;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 4);
+        el.textContent = k < 1 ? fmt(Math.round(target * eased)) : full;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    $$("[data-count]").forEach(el => cio.observe(el));
+  }
+
+  /* riflesso che segue il puntatore sulle tessere */
+  function spots() {
+    $$(".spot").forEach(el => el.addEventListener("pointermove", e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      el.style.setProperty("--my", (e.clientY - r.top) + "px");
+    }));
+  }
+
+  /* lo sfondo dell'apertura: tratti che scorrono lungo le righe del foglio,
+     come una lettura. Si ferma quando non si vede. */
+  let fxStop = null;
+  function heroFx() {
+    if (fxStop) { fxStop(); fxStop = null; }
+    const cv = $("#heroFx"), hero = $("#hero");
+    if (!cv || !hero || reduce || !cv.getContext) return;
+    const ctx = cv.getContext("2d"), ROW = 34;
+    let w = 0, h = 0, raf = 0, on = false, marks = [], last = 0;
+    const tone = () => {
+      const cs = getComputedStyle(hero);
+      return { ink: cs.getPropertyValue("--text").trim() || "#EFEAE0", red: cs.getPropertyValue("--accent").trim() || "#FF3B12" };
+    };
+    let col = tone();
+    const spawn = anywhere => {
+      const rows = Math.max(1, Math.floor(h / ROW));
+      const red = Math.random() < 0.16;
+      return {
+        y: (4 + Math.floor(Math.random() * Math.max(1, rows - 4))) * ROW - 0.5, x: anywhere ? Math.random() * w : -220,
+        len: 40 + Math.random() * 180, v: 26 + Math.random() * 70, red, a: red ? 0.9 : 0.16 + Math.random() * 0.3
+      };
+    };
+    const size = () => {
+      const r = hero.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      w = r.width; h = r.height;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      marks = Array.from({ length: Math.round(Math.min(34, Math.max(10, w / 46))) }, () => spawn(true));
+      col = tone();
+    };
+    const frame = now => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < marks.length; i++) {
+        const m = marks[i];
+        m.x += m.v * dt;
+        if (m.x - m.len > w) { marks[i] = spawn(false); continue; }
+        const g = ctx.createLinearGradient(m.x - m.len, 0, m.x, 0);
+        g.addColorStop(0, "transparent"); g.addColorStop(1, m.red ? col.red : col.ink);
+        ctx.globalAlpha = m.a; ctx.strokeStyle = g; ctx.lineWidth = m.red ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(m.x - m.len, m.y); ctx.lineTo(m.x, m.y); ctx.stroke();
+        if (m.red) { ctx.fillStyle = col.red; ctx.beginPath(); ctx.arc(m.x, m.y, 2.6, 0, 6.2832); ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
+      if (on) raf = requestAnimationFrame(frame);
+    };
+    const start = () => { if (!on && !document.hidden) { on = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const stop = () => { on = false; cancelAnimationFrame(raf); };
+    const vis = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) start(); else stop(); }));
+    const onVis = () => { if (document.hidden) stop(); else if (hero.getBoundingClientRect().bottom > 0) start(); };
+    const ro = new ResizeObserver(size);
+    const mo = new MutationObserver(() => { col = tone(); });
+    size(); vis.observe(hero); ro.observe(hero); mo.observe(doc, { attributes: true, attributeFilter: ["data-theme"] });
+    document.addEventListener("visibilitychange", onVis);
+    fxStop = () => { stop(); vis.disconnect(); ro.disconnect(); mo.disconnect(); document.removeEventListener("visibilitychange", onVis); };
   }
 
   /* copia negli appunti, con conferma scritta sul tasto */
@@ -152,7 +288,7 @@
     ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0";
     document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); done(); } catch (e) { /* niente da fare: il testo resta visibile nell'anteprima */ }
-    ta.remove();
+    document.body.removeChild(ta);
   }
 
   /* il modulo non manda niente: compone una mail sul dispositivo di chi scrive */
