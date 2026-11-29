@@ -1,0 +1,32 @@
+{
+ "slug": "studi-professionali",
+ "lang": "it",
+ "label": {
+  "it": "Per gli studi professionali",
+  "en": "For professional firms",
+  "es": "Para despachos profesionales",
+  "fr": "Pour les cabinets"
+ },
+ "title": "Intelligenza artificiale per studi professionali — V26 AI Studio",
+ "description": "Per avvocati e commercialisti: l’elenco reale degli strumenti di intelligenza artificiale che girano in studio, l’informativa al cliente e sistemi installati sulle vostre macchine. Prezzo fisso, dichiarato prima di cominciare.",
+ "order": ["04", "05", "11", "02"],
+ "remove": ["work.01.", "work.06.", "work.07.", "work.09.", "work.13.", "capabilities.04.", "capabilities.06.", "contact.dossier"],
+ "hide": [".nexthead", "#nexts", "#research .collab", "#wpiu"],
+ "content": {
+  "it": {
+   "meta.title": "Intelligenza artificiale per studi professionali — V26 AI Studio",
+   "meta.desc": "Per avvocati e commercialisti: l’elenco reale degli strumenti di intelligenza artificiale che girano in studio, l’informativa al cliente e sistemi installati sulle vostre macchine. Prezzo fisso, dichiarato prima di cominciare.",
+   "hero.headline": "Se siete uno studio professionale, <em>dovete già dire al cliente<br>quando usate l’intelligenza artificiale.</em>",
+   "hero.subline": "Faccio l’elenco reale degli strumenti che girano in studio, preparo la bozza di informativa e porto l’IA sulle vostre macchine, così il segreto professionale resta dentro lo studio. Prezzo fisso, dichiarato prima di cominciare.",
+   "work.title": "Lavori per studi e consulenti. [I nomi restano riservati.]",
+   "contact.mail.subject": "Studio professionale — dal sito V26",
+   "contact.form.subject.pre": "Studio professionale —",
+   "compliance.01.fact": "10 ottobre 2025",
+   "compliance.01.short": "Se siete uno studio professionale, dovete già dire al cliente quando usate l'intelligenza artificiale.",
+   "compliance.01.detail": "Se siete uno studio professionale, l'articolo 13 della legge 132/2025 vi obbliga già oggi a informare il cliente quando usate sistemi di intelligenza artificiale nella prestazione. Non c'è periodo transitorio e non c'è una sanzione amministrativa: il rischio è disciplinare e contrattuale. Il Consiglio nazionale dei commercialisti ha dovuto pubblicare una clausola tipo perché il problema era di tutti lo stesso giorno. Un sistema che tiene già traccia di che cosa ha fatto e su quali dati rende l'informativa una riga, non un problema.",
+   "compliance.04.fact": "2 agosto 2026",
+   "compliance.04.short": "Chi interagisce con un sistema automatico deve poterlo sapere, e i contenuti sintetici vanno marcati.",
+   "compliance.04.detail": "Si applicano gli obblighi di trasparenza dell'articolo 50 dell'AI Act. In sintesi: chi fornisce un sistema pensato per interagire con le persone deve fare in modo che sia chiaro che si tratta di intelligenza artificiale, salvo quando è già evidente, e i contenuti sintetici vanno marcati in modo leggibile dalla macchina. Per i sistemi generativi già sul mercato prima di quella data la marcatura slitta al 2 dicembre 2026. Le eccezioni previste dalla norma si leggono caso per caso."
+  }
+ }
+}

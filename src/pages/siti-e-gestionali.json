@@ -1,0 +1,26 @@
+{
+ "slug": "siti-e-gestionali",
+ "lang": "it",
+ "label": {
+  "it": "Siti e gestionali",
+  "en": "Websites and management systems",
+  "es": "Sitios web y sistemas de gestión",
+  "fr": "Sites et logiciels de gestion"
+ },
+ "title": "Siti, prenotazioni e gestionali su misura — V26 AI Studio",
+ "description": "Siti, prenotazioni e gestionali su misura per negozi, locali, imprese artigiane e studi. Sito e gestionale sullo stesso impianto: quello che cambia in magazzino cambia anche in vetrina.",
+ "order": ["07", "02", "09", "04", "13"],
+ "remove": ["work.01.", "work.05.", "work.06.", "work.11.", "capabilities.05.", "capabilities.06.", "capabilities.07.", "capabilities.08.", "contact.dossier"],
+ "hide": ["#offer", "#compliance", "#research", "#wpiu"],
+ "content": {
+  "it": {
+   "meta.title": "Siti, prenotazioni e gestionali su misura — V26 AI Studio",
+   "meta.desc": "Siti, prenotazioni e gestionali su misura per negozi, locali, imprese artigiane e studi. Sito e gestionale sullo stesso impianto: quello che cambia in magazzino cambia anche in vetrina.",
+   "hero.headline": "Quello che cambia in magazzino <em>cambia anche in vetrina.<br>Sito e gestionale, un solo sistema.</em>",
+   "hero.subline": "Costruisco siti, prenotazioni e gestionali su misura per negozi, locali, imprese artigiane e studi. Progetti brevi con un obiettivo dichiarato: farsi trovare e farsi capire. Codice e dati restano vostri.",
+   "work.title": "Siti e gestionali già in esercizio. [I nomi restano riservati.]",
+   "contact.mail.subject": "Sito o gestionale — dal sito V26",
+   "contact.form.subject.pre": "Sito o gestionale —"
+  }
+ }
+}

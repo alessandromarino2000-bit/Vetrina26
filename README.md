@@ -36,6 +36,23 @@ Per aggiungere un lavoro: scegli un numero libero, crea `work.NN.title`, `.secto
 
 `node build.mjs --check` controlla soltanto lo strato dei contenuti.
 
+## Pagine per tipo di cliente
+
+Ogni file in `src/pages/` diventa una pagina con il suo indirizzo (`/studi-professionali/`,
+`/siti-e-gestionali/`): stessa grafica della principale, ma con apertura, lavori, capacità e
+sezioni scelti per quel pubblico, lingua fissa (niente scelta all'arrivo), titolo e descrizione
+propri e un oggetto della mail diverso, così si capisce da quale pagina arriva un contatto.
+
+Campi: `slug`, `title`, `description`, `label` (il nome del collegamento nel piè di pagina,
+nelle quattro lingue), `order` (i lavori da mostrare, in ordine), `remove` (chiavi da togliere),
+`hide` (sezioni o elementi da nascondere, come selettori CSS), `content.it` (testi propri).
+
+Per i siti costruiti per i clienti, il collegamento da mettere in fondo alla loro pagina è:
+
+```html
+<a href="https://v26studio.com/siti-e-gestionali/" rel="noopener">Sito realizzato da V26 AI Studio</a>
+```
+
 ## Cosa cambia rispetto al sito originale
 
 - Onus come primo lavoro (al posto di «Prove raccolte mentre il corso si svolge», di cui usa
@@ -43,4 +60,8 @@ Per aggiungere un lavoro: scegli un numero libero, crea `work.NN.title`, `.secto
 - La sezione Ricerca elenca studi e incarichi di ricerca invece dei nove filoni aperti.
 - Lavori da 13 a 9, «Prossimi sviluppi» da 11 a 3.
 - Traduzioni inglese, spagnola e francese corrette contro l'italiano.
-- Indirizzi assoluti per `og:image`, `og:url` e `canonical`.
+- Indirizzi assoluti per `og:image`, `og:url` e `canonical`; `sitemap.xml`.
+- Tre errori corretti: la nota «sono esempi, non lavori consegnati» non compare più in fondo
+  ai lavori veri; il titolo del modulo non mostra più le parentesi quadre; senza JavaScript
+  la pagina parla di quattro lingue, non tre.
+- `?lang=en` (o `es`, `fr`, `it`) nell'indirizzo apre il sito in quella lingua senza chiederla.
