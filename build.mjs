@@ -1,104 +1,82 @@
 #!/usr/bin/env node
 /* ═══════════════════════════════════════════════════════════════
    V26 AI STUDIO — build
-   Mette insieme src/ in un solo file: index.html.
-   Nessuna dipendenza: basta Node 18 o più recente.
+   Il sito è quello originale, intatto: src/base.html (grafica, cielo,
+   costellazioni, animazioni). Questo script ci applica sopra uno strato
+   di soli contenuti e scrive index.html.
 
      node build.mjs            → scrive index.html
-     node build.mjs --check    → controlla soltanto le chiavi dei testi
+     node build.mjs --check    → controlla soltanto lo strato dei contenuti
 
-   Il sito pubblicato è quel file e niente altro: caratteri incorporati,
-   nessuna richiesta a terzi, nessun cookie, nessuna memoria locale.
+   src/update/content.json   testi nuovi o corretti, per lingua
+   src/update/remove.json    chiavi (o prefissi) da togliere
+   src/update/order.json     ordine dei lavori nella sezione «Lavori»
+   Nessuna dipendenza: basta Node 18 o più recente.
    ═══════════════════════════════════════════════════════════════ */
 import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const src = (...p) => join(here, "src", ...p);
-const read = (...p) => readFileSync(src(...p), "utf8");
-const require = createRequire(import.meta.url);
-
+const read = (...p) => readFileSync(join(here, "src", ...p), "utf8");
 const LANGS = ["it", "en", "es", "fr"];
 const SITE_URL = read("site.txt").trim().replace(/\/+$/, "");
 
-/* ── testi ─────────────────────────────────────────────────── */
-const CONTENT = Object.fromEntries(LANGS.map(l => [l, JSON.parse(read("content", `${l}.json`))]));
+const update = JSON.parse(read("update", "content.json"));
+const remove = JSON.parse(read("update", "remove.json"));
+const order = JSON.parse(read("update", "order.json"));
+
+/* ogni chiave nuova in italiano deve esistere in tutte le lingue */
 const problems = [];
-for (const l of LANGS.slice(1)) {
-  for (const k of Object.keys(CONTENT.it)) if (!(k in CONTENT[l])) problems.push(`${l}: manca «${k}»`);
-  for (const k of Object.keys(CONTENT[l])) if (!(k in CONTENT.it)) problems.push(`${l}: «${k}» non esiste in italiano`);
-}
+for (const l of LANGS) if (!update[l]) problems.push(`manca la lingua «${l}»`);
+for (const k of Object.keys(update.it || {}))
+  for (const l of LANGS.slice(1)) if (!(k in (update[l] || {}))) problems.push(`${l}: manca «${k}»`);
 if (problems.length) {
-  console.error(`Testi non allineati fra le lingue (${problems.length}):\n  ` + problems.slice(0, 40).join("\n  "));
+  console.error("Strato dei contenuti incompleto:\n  " + problems.slice(0, 40).join("\n  "));
   process.exit(1);
 }
 if (process.argv.includes("--check")) {
-  console.log(`Testi allineati: ${Object.keys(CONTENT.it).length} chiavi × ${LANGS.length} lingue.`);
+  console.log(`Strato dei contenuti a posto: ${LANGS.map(l => `${l} ${Object.keys(update[l]).length}`).join(" · ")} · ${remove.length} rimozioni.`);
   process.exit(0);
 }
 
-/* ── rendering dell'italiano dentro l'HTML ─────────────────── */
-const { make, esc } = require(src("render.js"));
-const used = new Set();
-const T = k => { used.add(k); return CONTENT.it[k] || ""; };
-const R = make(T);
-const main = R.main();
-const chrome = R.chrome();
-["privacy", "cookie", "note"].forEach(w => R.legal(w));          // solo per contare le chiavi usate
-
-/* ── caratteri incorporati ─────────────────────────────────── */
-const font = (family, file, style, weight) => {
-  const b64 = readFileSync(src("fonts", file)).toString("base64");
-  return `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2")}`;
+let html = read("base.html");
+const once = (needle, replacement, what) => {
+  const n = html.split(needle).length - 1;
+  if (n !== 1) throw new Error(`${what}: trovato ${n} volte invece di una. Il sito di base è cambiato?`);
+  html = html.replace(needle, () => replacement);
 };
-const FONTS = [
-  "/* Instrument Serif · Inter Tight — SIL Open Font License 1.1 */",
-  font("V26 Serif", "v26-serif-normal-400.woff2", "normal", "400"),
-  font("V26 Serif", "v26-serif-italic-400.woff2", "italic", "400"),
-  font("V26 Sans", "v26-sans-normal-300_700.woff2", "normal", "300 700")
-].join("\n");
 
-/* ── dati strutturati ──────────────────────────────────────── */
-const JSONLD = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: "V26 AI Studio",
-  legalName: "Vetrina26 di Alessandro Marino",
-  url: SITE_URL + "/",
-  description: CONTENT.it["meta.desc"],
-  vatID: "IT02783170208",
-  email: "infovetrina26@gmail.com",
-  telephone: "+393338518263",
-  address: { "@type": "PostalAddress", streetAddress: "via Andrea Barbato 21", postalCode: "46029", addressLocality: "Suzzara", addressRegion: "MN", addressCountry: "IT" },
-  founder: { "@type": "Person", name: "Alessandro Marino", jobTitle: "Founder", affiliation: { "@type": "CollegeOrUniversity", name: "The Open University" } },
-  knowsLanguage: LANGS
-}).replace(/</g, "\\u003c");
+/* 1. i contenuti: tolti e aggiunti subito prima dell'avvio della pagina */
+const inline = s => s.replace(/<\/script/gi, "<\\/script");
+const layer = `/* ═══ AGGIORNAMENTO DEI CONTENUTI ═══
+   Generato da build.mjs a partire da src/update/. Non modificare qui. */
+(function(){
+  const RIMUOVI=${inline(JSON.stringify(remove))};
+  const NUOVI=${inline(JSON.stringify(update))};
+  for(const l of Object.keys(CONTENT)){
+    Object.assign(CONTENT[l],NUOVI[l]||{});
+    for(const k of Object.keys(CONTENT[l])) if(RIMUOVI.some(r=>k===r||(r.endsWith(".")&&k.startsWith(r)))) delete CONTENT[l][k];
+  }
+})();
 
-/* ── montaggio ─────────────────────────────────────────────── */
-const inlineScript = s => s.replace(/<\/script/gi, "<\\/script");
-let html = read("template.html");
-const put = (token, value) => { html = html.split(token).join(value); };
+/* boot */
+render();`;
+once("/* boot */\nrender();", layer, "punto di avvio");
 
-html = html.replace(/\{\{c:([a-z.]+)\}\}/g, (_, k) => {
-  if (!(k in chrome)) throw new Error(`template: chiave sconosciuta ${k}`);
-  return chrome[k];
-});
-put("{{META_TITLE}}", esc(CONTENT.it["meta.title"]));
-put("{{META_DESC}}", esc(CONTENT.it["meta.desc"]));
-put("{{SITE_URL}}", SITE_URL);
-put("{{JSONLD}}", JSONLD);
-put("{{FONTS}}", FONTS);
-put("{{CSS}}", read("styles.css"));
-put("{{MAIN}}", main);
-put("{{CONTENT}}", inlineScript(JSON.stringify(CONTENT)));
-put("{{RENDER}}", inlineScript(read("render.js")));
-put("{{APP}}", inlineScript(read("app.js")));
+/* 2. l'ordine dei lavori */
+const m = /const workOrder=\[[^\]]*\];/.exec(html);
+if (!m) throw new Error("ordine dei lavori: riga non trovata");
+once(m[0], `const workOrder=${JSON.stringify(order)};`, "ordine dei lavori");
 
-const left = html.match(/\{\{[A-Za-z:_.]+\}\}/);
-if (left) throw new Error(`template: segnaposto non risolto ${left[0]}`);
+/* 3. indirizzi assoluti per motori di ricerca e anteprime social */
+once("<!-- og:url: scrivi il dominio in dominio.txt e ricostruisci -->",
+  `<meta property="og:url" content="${SITE_URL}/">\n<link rel="canonical" href="${SITE_URL}/">`, "og:url");
+once('<meta property="og:image" content="anteprima.png">', `<meta property="og:image" content="${SITE_URL}/anteprima.png">`, "og:image");
+once('<meta name="twitter:image" content="anteprima.png">', `<meta name="twitter:image" content="${SITE_URL}/anteprima.png">`, "twitter:image");
+
+/* 4. una sola correzione: nelle pagine dei lavori senza partner restava visibile il segno del collegamento */
+once("</head>", "<style>#vpartner[hidden]{display:none!important}</style>\n</head>", "chiusura di head");
 
 writeFileSync(join(here, "index.html"), html);
-const kb = n => (n / 1024).toFixed(0) + " KB";
-console.log(`index.html scritto: ${kb(Buffer.byteLength(html))} · ${Object.keys(CONTENT.it).length} chiavi × ${LANGS.length} lingue · ${SITE_URL}`);
+console.log(`index.html scritto: ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB · strato contenuti ${LANGS.map(l => `${l} ${Object.keys(update[l]).length}`).join(" · ")} · ${remove.length} rimozioni · ${SITE_URL}`);

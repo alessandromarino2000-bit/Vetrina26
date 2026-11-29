@@ -1,48 +1,46 @@
 # V26 AI Studio — v26studio.com
 
-Sito di V26 AI Studio (Vetrina26 di Alessandro Marino). Un solo file statico,
-`index.html`, in quattro lingue (IT · EN · ES · FR). Chiaro o scuro secondo il sistema.
+Il sito di V26 AI Studio (Vetrina26 di Alessandro Marino), in quattro lingue (IT · EN · ES · FR).
+
+La grafica è quella originale del sito, intatta: il cielo con le stelle e le costellazioni
+vere, le animazioni, la versione Giorno. Sta tutta in `src/base.html`. Sopra ci si applica
+soltanto uno strato di contenuti.
 
 ## Come è fatto
 
 ```
-index.html          il sito pubblicato: si genera, non si modifica a mano
-anteprima.png       immagine per le anteprime social (1200×630)
-build.mjs           monta src/ in index.html (Node 18+, nessuna dipendenza)
+index.html            il sito pubblicato: si genera, non si modifica a mano
+anteprima.png         immagine per le anteprime social (1200×630)
+work-media/           le immagini dei lavori (project-NN.jpg)
+method-media/         le immagini del metodo
+build.mjs             src/base.html + src/update/ → index.html (Node 18+, nessuna dipendenza)
 src/
-  content/it.json   i testi: una chiave per riga, uguale in tutte le lingue
-  content/en.json · es.json · fr.json
-  render.js         da testi a HTML (usato dal build e dal cambio lingua)
-  app.js            lingua, pagine legali, modulo che scrive la mail
-  styles.css        stile
-  template.html     intestazione, piè di pagina, dialogo legale
-  fonts/            Instrument Serif, Inter Tight (SIL OFL 1.1)
-  site.txt          il dominio, usato per canonical, hreflang e Open Graph
+  base.html           il sito originale, com'era online il 28 novembre 2026
+  update/content.json testi nuovi o corretti, per lingua
+  update/remove.json  chiavi (o prefissi, se finiscono con un punto) da togliere
+  update/order.json   ordine dei lavori nella sezione «Lavori»
+  site.txt            il dominio, per canonical e anteprime social
 ```
 
 ## Aggiornare i contenuti
 
-1. Modifica la chiave in `src/content/it.json` e la stessa chiave nelle altre tre lingue.
-2. `node build.mjs` — il build si ferma se una lingua ha chiavi in più o in meno.
-3. Pubblica `index.html` e `anteprima.png`.
+1. In `src/update/content.json` aggiungi o cambia la chiave in tutte e quattro le lingue.
+   I nomi delle chiavi sono quelli del sito originale (`work.NN.title`, `research.NN.body`, …):
+   si leggono in `src/base.html`, cercando `const CONTENT`.
+2. `node build.mjs` — si ferma se una chiave nuova manca in una lingua.
+3. Pubblica `index.html`, `anteprima.png` e le due cartelle di immagini.
 
-Gli elenchi sono numerati: per aggiungere un lavoro crea `work.13.title` e `work.13.sector`
-in tutte le lingue; lo stesso vale per `offer.NN.title`, `principles.NN.title` e
-`studies.NN.title` / `.when`. Nei titoli, `[testo fra parentesi quadre]` è la parte in corsivo.
+Per aggiungere un lavoro: scegli un numero libero, crea `work.NN.title`, `.sector`, `.body`,
+`.status` nelle quattro lingue, metti `work-media/project-NN.jpg` e aggiungi `"NN"` in
+`src/update/order.json` (chi non è nell'elenco finisce in testa).
 
-`node build.mjs --check` controlla soltanto che le lingue siano allineate.
+`node build.mjs --check` controlla soltanto lo strato dei contenuti.
 
-## Vincoli da non rompere
+## Cosa cambia rispetto al sito originale
 
-Le informative privacy e cookie pubblicate nel sito dichiarano che:
-
-- il sito è un solo file HTML, con caratteri incorporati e nessuna richiesta a terzi;
-- non usa cookie, né memoria locale o di sessione del browser;
-- il modulo dei contatti ha tre campi, non invia nulla e sotto il pulsante offre le
-  scorciatoie Gmail e Outlook.
-
-Per questo la lingua vive nell'indirizzo (`?lang=en`). Se si aggiunge una statistica, un
-carattere esterno, una mappa o un salvataggio nel browser, oppure si toglie il modulo,
-vanno prima aggiornate le pagine legali (`legal.*` nei testi).
-
-L'italiano è scritto direttamente nell'HTML: la pagina si legge anche senza JavaScript.
+- Onus come primo lavoro (al posto di «Prove raccolte mentre il corso si svolge», di cui usa
+  l'immagine) e Atomic AoL aggiornato con la tesi.
+- La sezione Ricerca elenca studi e incarichi di ricerca invece dei nove filoni aperti.
+- Lavori da 13 a 9, «Prossimi sviluppi» da 11 a 3.
+- Traduzioni inglese, spagnola e francese corrette contro l'italiano.
+- Indirizzi assoluti per `og:image`, `og:url` e `canonical`.
