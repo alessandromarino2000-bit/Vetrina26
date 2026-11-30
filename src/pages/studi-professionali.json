@@ -9,9 +9,28 @@
  },
  "title": "Intelligenza artificiale per studi professionali — V26 AI Studio",
  "description": "Per avvocati e commercialisti: l’elenco reale degli strumenti di intelligenza artificiale che girano in studio, l’informativa al cliente e sistemi installati sulle vostre macchine. Prezzo fisso, dichiarato prima di cominciare.",
- "order": ["04", "05", "11", "02"],
- "remove": ["work.01.", "work.06.", "work.07.", "work.09.", "work.13.", "capabilities.04.", "capabilities.06.", "contact.dossier"],
- "hide": [".nexthead", "#nexts", "#research .collab", "#wpiu"],
+ "order": [
+  "05",
+  "04",
+  "11",
+  "02"
+ ],
+ "remove": [
+  "work.01.",
+  "work.06.",
+  "work.07.",
+  "work.09.",
+  "work.13.",
+  "capabilities.04.",
+  "capabilities.06.",
+  "contact.dossier"
+ ],
+ "hide": [
+  ".nexthead",
+  "#nexts",
+  "#research .collab",
+  "#wpiu"
+ ],
  "content": {
   "it": {
    "meta.title": "Intelligenza artificiale per studi professionali — V26 AI Studio",

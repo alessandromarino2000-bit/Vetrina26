@@ -55,8 +55,11 @@ Per i siti costruiti per i clienti, il collegamento da mettere in fondo alla lor
 
 ## Cosa cambia rispetto al sito originale
 
-- Onus come primo lavoro (al posto di «Prove raccolte mentre il corso si svolge», di cui usa
-  l'immagine) e Atomic AoL aggiornato con la tesi.
+- Atomic 231 è il progetto di punta, primo fra i lavori: Modello 231 dopo il d.lgs. 160/2026,
+  in sviluppo e in ricerca accademica. La scheda normativa sul 231 è aggiornata di conseguenza
+  e i riferimenti portano la data del 30 novembre 2026.
+- Onus è il secondo lavoro (al posto di «Prove raccolte mentre il corso si svolge», di cui usa
+  l'immagine) e Atomic AoL è aggiornato con la tesi.
 - La sezione Ricerca elenca studi e incarichi di ricerca invece dei nove filoni aperti.
 - Lavori da 13 a 9, «Prossimi sviluppi» da 11 a 3.
 - Traduzioni inglese, spagnola e francese corrette contro l'italiano.
