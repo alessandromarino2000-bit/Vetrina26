@@ -72,6 +72,14 @@ Per i siti costruiti per i clienti, il collegamento da mettere in fondo alla lor
   ai lavori veri; il titolo del modulo non mostra più le parentesi quadre; senza JavaScript
   la pagina parla di quattro lingue, non tre.
 - `?lang=en` (o `es`, `fr`, `it`) nell'indirizzo apre il sito in quella lingua senza chiederla.
+- La principale si apre nella lingua del browser, se è una delle quattro; altrimenti mostra la
+  scelta della lingua com'era. Per tornare alla scelta per tutti: `LINGUA_INIZIALE = "scelta"`
+  in `build.mjs`.
+- Informativa privacy e cookie allineate al sito com'è online: dominio v26studio.com, servito
+  dalla rete di Cloudflare (prima dicevano «non ancora pubblicato», «nessuna rete di
+  distribuzione», «server nell'Unione europea»). Date dei tre testi legali: 30 novembre 2026.
+- «I nomi dei committenti restano riservati, salvo dove la collaborazione è pubblica»: prima il
+  sito diceva che nessun committente era nominato, ma NeoChat Agency lo è.
 - Immagini in WebP: da 5,9 MB a meno di mezzo MB, stesse immagini.
 - L'intestazione misura lo spazio e si compatta da sola (via il sottotitolo del marchio, poi
   voci più vicine, poi menu a scomparsa): prima, sotto i 1340 px circa, il pulsante «Parliamone»

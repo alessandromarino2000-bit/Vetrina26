@@ -28,6 +28,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const read = (...p) => readFileSync(join(here, "src", ...p), "utf8");
 const LANGS = ["it", "en", "es", "fr"];
 const SITE_URL = read("site.txt").trim().replace(/\/+$/, "");
+/* "browser": la principale si apre nella lingua del browser · "scelta": chiede sempre la lingua all'arrivo, com'era */
+const LINGUA_INIZIALE = "browser";
 
 const update = JSON.parse(read("update", "content.json"));
 const remove = JSON.parse(read("update", "remove.json"));
@@ -145,7 +147,14 @@ render();`, "punto di avvio");
   once('scegliLinguaIngresso("it");', 'scegliLinguaIngresso(window.V26_LINGUA||"it");', "lingua predefinita");
   const lingua = page
     ? `window.V26_LINGUA=${JSON.stringify(page.lang || "it")};`
-    : `window.V26_LINGUA=(function(){var m=/[?&]lang=(it|en|es|fr)\\b/.exec(location.search);return m?m[1]:null})();`;
+    /* sulla principale: prima l'indirizzo (?lang=en), poi la lingua dichiarata dal browser se è una delle quattro;
+       altrimenti resta la schermata di scelta. Con LINGUA_INIZIALE = "scelta" la schermata torna per tutti. */
+    : `window.V26_LINGUA=(function(){var m=/[?&]lang=(it|en|es|fr)\\b/.exec(location.search);if(m)return m[1];` +
+      (LINGUA_INIZIALE === "browser"
+        ? `var l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""];` +
+          `for(var i=0;i<l.length;i++){var c=String(l[i]).slice(0,2).toLowerCase();if(/^(it|en|es|fr)$/.test(c))return c}`
+        : "") +
+      `return null})();`;
 
   /* 5. intestazione: indirizzi assoluti, e per le pagine titolo e descrizione propri */
   once("<!-- og:url: scrivi il dominio in dominio.txt e ricostruisci -->",
@@ -180,7 +189,6 @@ render();`, "punto di avvio");
     html = html.split("work-media/").join("../work-media/").split("method-media/").join("../method-media/");
   }
   once("</head>", `<script>${lingua}</script>\n<style>${css}</style>\n</head>`, "chiusura di head");
-
   const dir = slug ? join(here, slug) : here;
   if (slug) mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "index.html"), html);
