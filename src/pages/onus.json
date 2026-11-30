@@ -1,0 +1,28 @@
+{
+ "slug": "onus",
+ "lang": "it",
+ "alternate": { "it": "onus", "en": "onus-en" },
+ "label": {
+  "it": "Onus, per chi valuta le imprese",
+  "en": "Onus, for assessors",
+  "es": "Onus, para evaluadores",
+  "fr": "Onus, pour les évaluateurs"
+ },
+ "title": "Onus — una fonte per ogni risposta, ogni lacuna documentata · V26 AI Studio",
+ "description": "Per ONG, benchmark e valutatori ESG: il motore che compila il vostro questionario azienda per azienda, da sole fonti pubbliche. Ogni risposta con la sua fonte, ogni lacuna documentata, una persona che firma. Primo incarico consegnato: 25 aziende.",
+ "order": ["11", "05", "01"],
+ "remove": ["work.02.", "work.04.", "work.06.", "work.07.", "work.09.", "work.13."],
+ "hide": ["#capabilities", "#principles", "#studio", "#method", "#offer", "#compliance", ".nexthead", "#nexts", "#research .collab", "#wpiu"],
+ "content": {
+  "it": {
+   "meta.title": "Onus — una fonte per ogni risposta, ogni lacuna documentata · V26 AI Studio",
+   "meta.desc": "Per ONG, benchmark e valutatori ESG: il motore che compila il vostro questionario azienda per azienda, da sole fonti pubbliche. Ogni risposta con la sua fonte, ogni lacuna documentata, una persona che firma. Primo incarico consegnato: 25 aziende.",
+   "hero.headline": "540 domande per azienda. <em>Nessuna risposta senza prova.<br>Ogni lacuna, scritta.</em>",
+   "hero.subline": "Onus compila il questionario di chi valuta le imprese su sostenibilità e diritti umani, azienda per azienda, usando solo fonti pubbliche. Ogni risposta porta la sua fonte, ogni lacuna dice dove si è cercato, e una persona firma. Primo incarico consegnato: 25 aziende.",
+   "hero.cta.secondary": "Guardate come lavora",
+   "work.title": "Il motore, e dove sta andando. [I committenti non sono nominati.]",
+   "contact.mail.subject": "Onus — dal sito V26",
+   "contact.form.subject.pre": "Onus —"
+  }
+ }
+}

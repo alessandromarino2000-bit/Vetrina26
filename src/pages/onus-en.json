@@ -1,0 +1,23 @@
+{
+ "slug": "onus-en",
+ "lang": "en",
+ "footer": false,
+ "alternate": { "it": "onus", "en": "onus-en" },
+ "title": "Onus — a source for every answer, every gap documented · V26 AI Studio",
+ "description": "For NGOs, benchmarks and ESG assessors: the engine that fills in your own questionnaire company by company, from public sources only. Every answer with its source, every gap documented, a person signing off. First engagement delivered: 25 companies.",
+ "order": ["11", "05", "01"],
+ "remove": ["work.02.", "work.04.", "work.06.", "work.07.", "work.09.", "work.13."],
+ "hide": ["#capabilities", "#principles", "#studio", "#method", "#offer", "#compliance", ".nexthead", "#nexts", "#research .collab", "#wpiu"],
+ "content": {
+  "en": {
+   "meta.title": "Onus — a source for every answer, every gap documented · V26 AI Studio",
+   "meta.desc": "For NGOs, benchmarks and ESG assessors: the engine that fills in your own questionnaire company by company, from public sources only. Every answer with its source, every gap documented, a person signing off. First engagement delivered: 25 companies.",
+   "hero.headline": "540 questions per company. <em>No answer without evidence.<br>Every gap, on record.</em>",
+   "hero.subline": "Onus fills in the questionnaire of those who assess companies on sustainability and human rights, company by company, from public sources only. Every answer carries its source, every gap says where we looked, and a person signs off. First engagement delivered: 25 companies.",
+   "hero.cta.secondary": "See how it works",
+   "work.title": "The engine, and where it is going. [Clients are not named.]",
+   "contact.mail.subject": "Onus — from the V26 site",
+   "contact.form.subject.pre": "Onus —"
+  }
+ }
+}

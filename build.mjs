@@ -45,7 +45,7 @@ for (const k of Object.keys(update.it || {}))
 for (const p of pages) {
   if (!/^[a-z0-9-]+$/.test(p.slug || "")) problems.push(`pagina con slug non valido: «${p.slug}»`);
   for (const f of ["title", "description"]) if (!p[f]) problems.push(`${p.slug}: manca «${f}»`);
-  for (const l of LANGS) if (!(p.label && p.label[l])) problems.push(`${p.slug}: manca l'etichetta in «${l}»`);
+  if (p.footer !== false) for (const l of LANGS) if (!(p.label && p.label[l])) problems.push(`${p.slug}: manca l'etichetta in «${l}»`);
 }
 if (problems.length) {
   console.error("Contenuti incompleti:\n  " + problems.slice(0, 40).join("\n  "));
@@ -61,7 +61,8 @@ const inline = s => s.replace(/<\/script/gi, "<\\/script");
 const base = read("base.html").replace(/\r\n/g, "\n");
 
 /* etichette dei collegamenti alle pagine, nel piè di pagina di tutte */
-const pageLabels = Object.fromEntries(LANGS.map(l => [l, Object.fromEntries(pages.map(p => [`footer.page.${p.slug}`, p.label[l]]))]));
+const linked = pages.filter(p => p.footer !== false);
+const pageLabels = Object.fromEntries(LANGS.map(l => [l, Object.fromEntries(linked.map(p => [`footer.page.${p.slug}`, p.label[l]]))]));
 
 function build(page) {
   const slug = page ? page.slug : "";
@@ -87,6 +88,30 @@ function build(page) {
   }
 })();
 
+/* ═══ INTESTAZIONE CHE SI ADATTA ═══
+   Le voci del menu hanno lunghezze diverse nelle quattro lingue: invece di soglie fisse,
+   si misura. Se non entrano: via il sottotitolo del marchio, poi voci più vicine, poi menu a scomparsa. */
+(function(){
+  const n=document.querySelector("nav.navi"); if(!n) return;
+  const PASSI=["v26-n1","v26-n2","v26-n3"];
+  const fuori=()=>{
+    const b=n.getBoundingClientRect(); if(!b.width) return false;
+    /* sugli schermi larghi l'intestazione esce a destra dalla colonna dei contenuti, com'era nel sito di base:
+       va bene finché resta un margine dal bordo dello schermo */
+    const limite=document.documentElement.clientWidth-Math.max(20,parseFloat(getComputedStyle(n).paddingRight)/2); let prima=-1e9;
+    for(const e of [n.querySelector(".brand"),...n.querySelectorAll(".navlinks a"),...n.querySelectorAll(".navr > *")]){
+      if(!e) continue; const r=e.getBoundingClientRect(); if(!r.width) continue;
+      if(r.right>limite||r.left<prima-1) return true; prima=r.right;
+    }
+    return false;
+  };
+  const adatta=()=>{ n.classList.remove(...PASSI); for(const c of PASSI){ if(!fuori()) break; n.classList.add(c); } };
+  addEventListener("resize",adatta);
+  new MutationObserver(adatta).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  if(window.ResizeObserver){ const ro=new ResizeObserver(adatta); for(const s of [".brand",".navlinks",".navr"]){ const e=n.querySelector(s); if(e) ro.observe(e); } }
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(adatta);
+})();
+
 /* boot */
 render();`, "punto di avvio");
 
@@ -103,6 +128,17 @@ render();`, "punto di avvio");
   once('<h3 data-t="contact.form.title"></h3>', '<h3 data-t="contact.form.title" data-html="1"></h3>', "titolo del modulo");
   /* senza JavaScript la pagina parlava di tre lingue: sono quattro */
   once("nelle tre lingue", "nelle quattro lingue", "testo senza JavaScript");
+  /* cambiando lingua con una sottopagina aperta, la sottopagina restava nella lingua di prima */
+  once("  render();\n  setTheme(THEME);\n}", "  render();\n  setTheme(THEME);\n  if(vistaAperta) disegnaVista(vistaAperta);\n}", "lingua delle sottopagine");
+  /* l'animazione d'ingresso a volte si fermava al primo fotogramma: un tempo negativo dava un raggio non valido */
+  once("const p=Math.min(1,(ora-warpInizio)/DURATA_SALTO);", "const p=Math.max(0,Math.min(1,(ora-warpInizio)/DURATA_SALTO));", "animazione d'ingresso");
+  /* «Ricerca» c'era nel menu del telefono ma non in quello del computer */
+  once('      <a href="#compliance" data-t="nav.compliance"></a>\n      <a href="#about" data-t="about.kicker"></a>',
+    '      <a href="#compliance" data-t="nav.compliance"></a>\n      <a href="#research" data-t="nav.research"></a>\n      <a href="#about" data-t="about.kicker"></a>', "voce Ricerca nel menu");
+  /* immagini in WebP: stesse immagini, un decimo del peso */
+  once("work-media/project-${w._i}.jpg", "work-media/project-${w._i}.webp", "immagini dei lavori");
+  if ((html.match(/method-media\/method-0\d-[a-z]+\.png/g) || []).length < 4) throw new Error("immagini del metodo: riferimenti non trovati");
+  html = html.replace(/(method-media\/method-0\d-[a-z]+)\.png/g, "$1.webp");
 
   /* 4. la lingua può arrivare dall'indirizzo (?lang=en) o essere fissata dalla pagina: allora non si chiede */
   once("  if(GATE){\n    setTimeout(()=>{GATE.hidden=false;", "  if(GATE && !window.V26_LINGUA){\n    setTimeout(()=>{GATE.hidden=false;", "scelta della lingua");
@@ -125,10 +161,17 @@ render();`, "punto di avvio");
   /* 6. collegamenti fra le pagine: dal piè di pagina di ognuna alle altre, e dal marchio alla principale */
   if (pages.length) {
     once('<a href="#legale/note" data-t="footer.note"></a>', '<a href="#legale/note" data-t="footer.note"></a>' +
-      pages.filter(p => p.slug !== slug).map(p => `\n      <a href="${slug ? "../" : ""}${p.slug}/" data-t="footer.page.${p.slug}"></a>`).join("") +
+      linked.filter(p => p.slug !== slug).map(p => `\n      <a href="${slug ? "../" : ""}${p.slug}/" data-t="footer.page.${p.slug}"></a>`).join("") +
       (slug ? `\n      <a href="../">V26 AI Studio</a>` : ""), "collegamenti alle pagine");
   }
-  let css = "#vpartner[hidden]{display:none!important}";
+  let css = "#vpartner[hidden]{display:none!important}" +
+    /* intestazione: il pulsante «Parliamone» finiva fuori dallo schermo; le classi le mette lo script che misura */
+    ".navi.v26-n1 .brand small{display:none}.navi.v26-n2 .navlinks{gap:clamp(8px,1.1vw,18px)}" +
+    ".navi.v26-n3 .navlinks{display:none}.navi.v26-n3 .burger{display:block}" +
+    /* il riquadro «costruirlo insieme» tagliava testo e pulsante sui telefoni stretti; il menu non scorreva in orizzontale */
+    ".cap-collab>*{min-width:0}.cap-collab-action .btn{white-space:normal;max-width:100%}#mob{overflow-y:auto}";
+  if (page && page.alternate) for (const [l, s] of Object.entries(page.alternate))
+    once("</head>", `<link rel="alternate" hreflang="${l}" href="${SITE_URL}/${s}/">\n</head>`, "pagina alternativa");
   if (page) {
     once('<a href="#hero" class="brand" aria-label="V26 AI Studio">', '<a href="../" class="brand" aria-label="V26 AI Studio">', "marchio");
     const hide = page.hide || [];

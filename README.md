@@ -11,7 +11,7 @@ soltanto uno strato di contenuti.
 ```
 index.html            il sito pubblicato: si genera, non si modifica a mano
 anteprima.png         immagine per le anteprime social (1200×630)
-work-media/           le immagini dei lavori (project-NN.jpg)
+work-media/           le immagini dei lavori (project-NN.webp)
 method-media/         le immagini del metodo
 build.mjs             src/base.html + src/update/ → index.html (Node 18+, nessuna dipendenza)
 src/
@@ -28,10 +28,11 @@ src/
    I nomi delle chiavi sono quelli del sito originale (`work.NN.title`, `research.NN.body`, …):
    si leggono in `src/base.html`, cercando `const CONTENT`.
 2. `node build.mjs` — si ferma se una chiave nuova manca in una lingua.
-3. Pubblica `index.html`, `anteprima.png` e le due cartelle di immagini.
+3. Pubblica `index.html`, `sitemap.xml`, `anteprima.png`, le due cartelle di immagini e le
+   cartelle delle pagine (`onus/`, `onus-en/`, `studi-professionali/`, `siti-e-gestionali/`).
 
 Per aggiungere un lavoro: scegli un numero libero, crea `work.NN.title`, `.sector`, `.body`,
-`.status` nelle quattro lingue, metti `work-media/project-NN.jpg` e aggiungi `"NN"` in
+`.status` nelle quattro lingue, metti `work-media/project-NN.webp` (1200 px di larghezza) e aggiungi `"NN"` in
 `src/update/order.json` (chi non è nell'elenco finisce in testa).
 
 `node build.mjs --check` controlla soltanto lo strato dei contenuti.
@@ -39,13 +40,16 @@ Per aggiungere un lavoro: scegli un numero libero, crea `work.NN.title`, `.secto
 ## Pagine per tipo di cliente
 
 Ogni file in `src/pages/` diventa una pagina con il suo indirizzo (`/studi-professionali/`,
-`/siti-e-gestionali/`): stessa grafica della principale, ma con apertura, lavori, capacità e
+`/siti-e-gestionali/`, `/onus/` e la sua versione inglese `/onus-en/`): stessa grafica della principale, ma con apertura, lavori, capacità e
 sezioni scelti per quel pubblico, lingua fissa (niente scelta all'arrivo), titolo e descrizione
 propri e un oggetto della mail diverso, così si capisce da quale pagina arriva un contatto.
 
 Campi: `slug`, `title`, `description`, `label` (il nome del collegamento nel piè di pagina,
 nelle quattro lingue), `order` (i lavori da mostrare, in ordine), `remove` (chiavi da togliere),
-`hide` (sezioni o elementi da nascondere, come selettori CSS), `content.it` (testi propri).
+`hide` (sezioni o elementi da nascondere, come selettori CSS), `content.it` (testi propri),
+`lang` (la lingua della pagina, se non è l'italiano), `alternate` (le versioni della stessa
+pagina in altre lingue, per i motori di ricerca), `footer: false` (per non elencarla nel piè
+di pagina delle altre).
 
 Per i siti costruiti per i clienti, il collegamento da mettere in fondo alla loro pagina è:
 
@@ -61,10 +65,18 @@ Per i siti costruiti per i clienti, il collegamento da mettere in fondo alla lor
 - Onus è il secondo lavoro (al posto di «Prove raccolte mentre il corso si svolge», di cui usa
   l'immagine) e Atomic AoL è aggiornato con la tesi.
 - La sezione Ricerca elenca studi e incarichi di ricerca invece dei nove filoni aperti.
-- Lavori da 13 a 9, «Prossimi sviluppi» da 11 a 3.
+- Lavori da 13 a 9, «Prossimi sviluppi» da 11 a 2.
 - Traduzioni inglese, spagnola e francese corrette contro l'italiano.
 - Indirizzi assoluti per `og:image`, `og:url` e `canonical`; `sitemap.xml`.
 - Tre errori corretti: la nota «sono esempi, non lavori consegnati» non compare più in fondo
   ai lavori veri; il titolo del modulo non mostra più le parentesi quadre; senza JavaScript
   la pagina parla di quattro lingue, non tre.
 - `?lang=en` (o `es`, `fr`, `it`) nell'indirizzo apre il sito in quella lingua senza chiederla.
+- Immagini in WebP: da 5,9 MB a meno di mezzo MB, stesse immagini.
+- L'intestazione misura lo spazio e si compatta da sola (via il sottotitolo del marchio, poi
+  voci più vicine, poi menu a scomparsa): prima, sotto i 1340 px circa, il pulsante «Parliamone»
+  finiva fuori dallo schermo, e nelle altre lingue anche più su.
+- «Ricerca» è anche nel menu del computer; cambiando lingua con un progetto aperto, il progetto
+  cambia lingua; l'animazione d'ingresso non si ferma più al primo fotogramma; il riquadro
+  «costruirlo insieme» non taglia più il testo sui telefoni stretti.
+- La capacità 07 («Collaudo di sistemi già in uso») ha testi coerenti con il titolo.
