@@ -199,4 +199,6 @@ const built = [build(null)].concat(pages.map(build));
 writeFileSync(join(here, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   built.map(b => `  <url><loc>${b.url}</loc></url>`).join("\n") + `\n</urlset>\n`);
+/* robots.txt: indica la mappa del sito ai motori di ricerca */
+writeFileSync(join(here, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 console.log(built.map(b => `${b.url} · ${b.kb} KB`).join("\n") + `\nsitemap.xml · ${built.length} indirizzi`);
